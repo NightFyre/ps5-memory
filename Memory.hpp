@@ -1,11 +1,18 @@
 // ============================================================================
 //  NightFyre Frameworks
-//  ps5-memory - External Process Memory Interface
+//  ps5-memory - PlayStation 5 Process Memory Interface
 //
-//  Lightweight utilities for process attachment, module enumeration,
-//  memory access, and process window management.
-// 
-// https://github.com/NightFyre/exMemory/tree/main
+//  Lightweight, single-header C++ library providing utilities for process
+//  discovery, module resolution, memory access, pointer-chain traversal,
+//  pattern scanning, and memory protection management.
+//
+//  Designed to complement the ps5-payload-sdk.
+//
+//  Repository:
+//  https://github.com/NightFyre/ps5-memory
+//
+//  Dependencies:
+//  https://github.com/ps5-payload-dev/sdk
 // ============================================================================
 
 #pragma once
@@ -158,6 +165,15 @@ namespace Memory
             result += offsets[i];
         }
         return true;
+    }
+
+    inline bool ResolvePointerChain(pid_t pid, uint64_t base, const uint64_t* offsets, size_t count, uint64_t& result)
+    {
+        if (ReadPointerChain(pid, base, offsets, count, result) == false)
+            return false;
+
+        uint64_t buf = result;
+        return ReadPointer(pid, buf, result);
     }
 
     inline bool ReadString(pid_t pid, uintptr_t address, char* buffer, size_t size)
